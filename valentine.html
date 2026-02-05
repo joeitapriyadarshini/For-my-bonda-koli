@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💝 Valentine's Question 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4e8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.3;
+            animation: float 10s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #ff69b4;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 105, 180, 0.3);
+        }
+
+        .back-btn:hover {
+            background: #ff1493;
+            transform: scale(1.1);
+        }
+
+        h1 {
+            color: #ff1493;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .question {
+            font-size: 1.4em;
+            color: #c71585;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.1em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 105, 180, 0.6);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            text-align: center;
+            min-width: 300px;
+            transition: transform 0.3s;
+        }
+
+        .popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .popup-text {
+            font-size: 1.5em;
+            color: #ff1493;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .footer-text {
+            margin-top: 30px;
+            color: #ff1493;
+            font-size: 1em;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Heart pop animation */
+        .big-heart {
+            font-size: 150px;
+            cursor: pointer;
+            display: inline-block;
+            transition: all 0.3s;
+            user-select: none;
+            animation: float-heart 2s ease-in-out infinite;
+        }
+
+        @keyframes float-heart {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .big-heart:hover {
+            transform: scale(1.1);
+            filter: drop-shadow(0 0 20px rgba(255, 105, 180, 0.8));
+        }
+
+        .big-heart:active {
+            animation: pop-heart 0.6s ease-out;
+        }
+
+        @keyframes pop-heart {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .pop-instruction {
+            font-size: 1.2em;
+            color: #ff69b4;
+            margin-top: 30px;
+            font-weight: 600;
+            animation: blink 1.5s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .greeting {
+            font-size: 2.5em;
+            color: #ff1493;
+            margin-bottom: 40px;
+            font-weight: 600;
+        }
+
+        .confetti {
+            position: fixed;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        /* Teasing animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(0.9); }
+            75% { transform: scale(1.15); }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(10deg); }
+            50% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+        }
+
+        .tease-emoji {
+            font-size: 3em;
+            margin: 20px 0;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts-bg" id="heartsContainer"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="container">
+        <button class="back-btn" id="backBtn">←</button>
+
+        <!-- Page 0: Greeting Page -->
+        <div class="page active" id="page0">
+            <div class="greeting">Heyy babee 💕</div>
+            <div class="big-heart" id="bigHeart" onclick="popHeart()">❤️</div>
+            <div class="pop-instruction">pop it</div>
+        </div>
+
+        <!-- Page 1: Name Question -->
+        <div class="page" id="page1">
+            <h1>💝 Hey There! 💝</h1>
+            <div class="question">How do I call you?</div>
+            <div class="options">
+                <button onclick="wrongAnswer('babygirl')">a) Baby girl</button>
+                <button onclick="wrongAnswer('jooma')">b) Joo ma</button>
+                <button onclick="wrongAnswer('laddu')">c) Laddu papa</button>
+                <button onclick="correctAnswer()">d) Bro</button>
+            </div>
+        </div>
+
+        <!-- Page 2: Valentine Question -->
+        <div class="page" id="page2">
+            <h1>💖 Valentine's Day 💖</h1>
+            <div class="question">Will you be my Valentine?</div>
+            <div class="options">
+                <button onclick="answerYes()">a) Yes</button>
+                <button onclick="answerNo()">b) No</button>
+            </div>
+        </div>
+
+        <!-- Page 3: Second Chance -->
+        <div class="page" id="page3">
+            <h1>💝 One More Chance 💝</h1>
+            <div class="question">Will you be my Valentine?</div>
+            <div class="options">
+                <button onclick="definitelyYes()">a) Definitely yes</button>
+                <button onclick="finalNo()">b) No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup for responses -->
+    <div class="popup" id="popup">
+        <div id="popupContent"></div>
+    </div>
+
+    <script>
+        // Create floating hearts background
+        function createHearts() {
+            const container = document.getElementById('heartsContainer');
+            const hearts = ['💕', '💖', '💗', '💓', '💝', '❤️', '💘'];
+            
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 10 + 's';
+                heart.style.animationDuration = (Math.random() * 5 + 8) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        createHearts();
+
+        let currentPopup = null;
+
+        function popHeart() {
+            const heart = document.getElementById('bigHeart');
+            heart.style.animation = 'pop-heart 0.6s ease-out forwards';
+            
+            setTimeout(() => {
+                document.getElementById('page0').classList.remove('active');
+                document.getElementById('page1').classList.add('active');
+            }, 600);
+        }
+
+        function showPopup(content, duration = 3000) {
+            const popup = document.getElementById('popup');
+            const overlay = document.getElementById('overlay');
+            const popupContent = document.getElementById('popupContent');
+            
+            popupContent.innerHTML = content;
+            overlay.classList.add('show');
+            popup.classList.add('show');
+            
+            if (currentPopup) clearTimeout(currentPopup);
+            
+            if (duration > 0) {
+                currentPopup = setTimeout(() => {
+                    popup.classList.remove('show');
+                    overlay.classList.remove('show');
+                }, duration);
+            }
+        }
+
+        function wrongAnswer(type) {
+            let emoji = '';
+            let text = '';
+            let animation = '';
+
+            switch(type) {
+                case 'babygirl':
+                    emoji = '😏';
+                    text = 'Baby girl? Really? 💅<br><span style="font-size: 0.8em;">Try again, sweetie!</span>';
+                    animation = 'shake 0.5s ease-in-out 3';
+                    break;
+                case 'jooma':
+                    emoji = '🤭';
+                    text = 'Joo ma? 😂<br><span style="font-size: 0.8em;">That\'s cute but nope!</span>';
+                    animation = 'bounce 0.6s ease-in-out 3';
+                    break;
+                case 'laddu':
+                    emoji = '🍬';
+                    text = 'Laddu papa? 💖<br><span style="font-size: 0.8em;">Sweet, but wrong!</span>';
+                    animation = 'spin 0.8s ease-in-out 2';
+                    break;
+            }
+
+            const popupContent = `
+                <div class="tease-emoji" style="animation: ${animation}">${emoji}</div>
+                <div class="popup-text">${text}</div>
+            `;
+            
+            showPopup(popupContent, 2500);
+        }
+
+        function correctAnswer() {
+            document.getElementById('page1').classList.remove('active');
+            document.getElementById('page2').classList.add('active');
+            document.getElementById('backBtn').style.display = 'flex';
+        }
+
+        function answerYes() {
+            const popupContent = `
+                <div class="tease-emoji" style="animation: wiggle 0.5s ease-in-out infinite">😏</div>
+                <div class="popup-text" style="animation: pulse 1s ease-in-out infinite">
+                    Wanna be my valentine when I call you bro? 💕
+                </div>
+            `;
+            showPopup(popupContent, 4000);
+        }
+
+        function answerNo() {
+            const popupContent = `
+                <div class="tease-emoji" style="animation: heartbeat 0.8s ease-in-out 3">💔</div>
+                <div class="popup-text">I KNEW IT 💖</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #ff69b4;">
+                    I'll give you another chance...
+                </div>
+            `;
+            showPopup(popupContent, 2500);
+            
+            setTimeout(() => {
+                document.getElementById('popup').classList.remove('show');
+                document.getElementById('overlay').classList.remove('show');
+                document.getElementById('page2').classList.remove('active');
+                document.getElementById('page3').classList.add('active');
+            }, 2500);
+        }
+
+        function definitelyYes() {
+            // Close any open popups first
+            document.getElementById('popup').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+            
+            // Create massive festive celebration
+            createFestiveCelebration();
+            
+            setTimeout(() => {
+                const popupContent = `
+                    <div class="tease-emoji" style="animation: heartbeat 0.6s ease-in-out infinite">💕</div>
+                    <div class="popup-text" style="animation: pulse 1s ease-in-out infinite; font-size: 1.8em;">
+                        Yay! You're my Valentine! 🎉💖✨
+                    </div>
+                    <div style="margin-top: 15px; font-size: 1em;">
+                        I knew you'd come around! 😊
+                    </div>
+                `;
+                showPopup(popupContent, 5000);
+            }, 500);
+        }
+
+        function finalNo() {
+            // Show heartbreak message
+            const popupContent = `
+                <div class="tease-emoji" style="font-size: 4em;">💔</div>
+                <div class="popup-text" style="font-size: 1.3em;">
+                    My heart is broken... 😢
+                </div>
+            `;
+            showPopup(popupContent, 4000);
+        }
+
+        function createFestiveCelebration() {
+            const emojis = ['💕', '💖', '💗', '💓', '💝', '❤️', '💘', '✨', '🎉', '🎊', '💐', '🌹', '🎈'];
+            
+            // Create confetti explosion
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-50px';
+                    confetti.style.fontSize = (Math.random() * 25 + 20) + 'px';
+                    
+                    document.body.appendChild(confetti);
+
+                    const randomX = (Math.random() - 0.5) * 200;
+                    const duration = Math.random() * 2000 + 2000;
+                    
+                    confetti.animate([
+                        { 
+                            transform: `translate(0, 0) rotate(0deg) scale(0)`,
+                            opacity: 0
+                        },
+                        { 
+                            transform: `translate(${randomX}px, ${window.innerHeight / 3}px) rotate(${Math.random() * 360}deg) scale(1.2)`,
+                            opacity: 1,
+                            offset: 0.3
+                        },
+                        { 
+                            transform: `translate(${randomX * 1.5}px, ${window.innerHeight + 100}px) rotate(${Math.random() * 720}deg) scale(0.8)`,
+                            opacity: 0
+                        }
+                    ], {
+                        duration: duration,
+                        easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    }).onfinish = () => confetti.remove();
+                }, i * 30);
+            }
+        }
+
+        function createHeartBurst() {
+            const hearts = ['💕', '💖', '💗', '💓', '💝', '❤️', '💘', '✨'];
+            const popup = document.getElementById('popup');
+            const rect = popup.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                heart.style.position = 'fixed';
+                heart.style.left = centerX + 'px';
+                heart.style.top = centerY + 'px';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                heart.style.pointerEvents = 'none';
+                heart.style.zIndex = '10000';
+                
+                document.body.appendChild(heart);
+
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = Math.random() * 200 + 150;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+
+                heart.animate([
+                    { 
+                        transform: 'translate(0, 0) scale(0) rotate(0deg)',
+                        opacity: 1 
+                    },
+                    { 
+                        transform: `translate(${tx}px, ${ty}px) scale(1.5) rotate(${Math.random() * 360}deg)`,
+                        opacity: 1,
+                        offset: 0.5
+                    },
+                    { 
+                        transform: `translate(${tx * 1.5}px, ${ty * 1.5 + 100}px) scale(0.5) rotate(${Math.random() * 720}deg)`,
+                        opacity: 0 
+                    }
+                ], {
+                    duration: 2000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                }).onfinish = () => heart.remove();
+            }
+        }
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            const page2 = document.getElementById('page2');
+            const page3 = document.getElementById('page3');
+            
+            if (page3.classList.contains('active')) {
+                page3.classList.remove('active');
+                page2.classList.add('active');
+            } else if (page2.classList.contains('active')) {
+                page2.classList.remove('active');
+                document.getElementById('page1').classList.add('active');
+                document.getElementById('backBtn').style.display = 'none';
+            }
+        });
+
+        // Close popup when clicking overlay
+        document.getElementById('overlay').addEventListener('click', () => {
+            document.getElementById('popup').classList.remove('show');
+            document.getElementById('overlay').classList.remove('show');
+        });
+    </script>
+</body>
+</html>
